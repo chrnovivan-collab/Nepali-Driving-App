@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nepal Driving License Exam</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #f0f2f5; margin: 0; padding: 12px; }
+    .app-container { max-width: 480px; margin: 0 auto; background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .lang-btn { background: #007bff; color: white; border: none; padding: 6px 12px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+    .tab { flex: 1; text-align: center; padding: 8px; background: #e9ecef; border-radius: 8px; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
+    .tab.active { background: #28a745; color: white; }
+    .card { background: #f8f9fa; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .category-card { background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .category-card:hover, .category-card.selected { border-color: #007bff; background: #e0f2fe; }
+    .question { font-weight: bold; font-size: 1.05rem; margin-bottom: 12px; color: #1a202c; }
+    .option { background: white; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; }
+    .option.correct { background: #d1e7dd; border-color: #198754; color: #0f5132; font-weight: bold; }
+    .option.wrong { background: #f8d7da; border-color: #dc3545; color: #842029; }
+    .btn { background: #007bff; color: white; border: none; width: 100%; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn:disabled { background: #94a3b8; }
+    .hidden { display: none; }
+    .sign-item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; text-align: left; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="top-bar">
+    <h3 style="margin:0; color:#1e293b;">🇳🇵 Likhit Prep</h3>
+    <button class="lang-btn" onclick="toggleLanguage()" id="lang-toggle">English</button>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="tab active" onclick="switchTab('category')" id="tab-cat">वर्ग छनोट</div>
+    <div class="tab" onclick="switchTab('quiz')" id="tab-quiz">लिखित अभ्यास</div>
+    <div class="tab" onclick="switchTab('signals')" id="tab-signals">ट्राफिक संकेत</div>
+  </div>
+
+  <!-- Category Selection Screen -->
+  <div id="screen-category">
+    <h4 style="margin-top:0;" id="cat-title">सवारी वर्ग छान्नुहोस् (Select Category):</h4>
+    <div class="category-grid">
+      <div class="category-card" onclick="selectCategory('A')">
+        <div style="font-size:2rem;">🏍️</div>
+        <div>Category A</div>
+        <div style="font-size:0.75rem; color:#64748b;">Motorcycle</div>
+      </div>
+      <div class="category-card" onclick="selectCategory('K')">
+        <div style="font-size:2rem;">🛵</div>
+        <div>Category K</div>
+        <div style="font-size:0.75rem; color:#64748b;">Scooter / Moped</div>
+      </div>
+      <div class="category-card" onclick="selectCategory('B')" style="grid-column: span 2;">
+        <div style="font-size:2rem;">🚗</div>
+        <div>Category B</div>
+        <div style="font-size:0.75rem; color:#64748b;">Car, Jeep, Delivery Van</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="screen-quiz" class="hidden">
+    <div class="card">
+      <div id="q-number" style="font-size:0.85rem; color:#64748b; margin-bottom:6px;">Question 1</div>
+      <div class="question" id="q-text">Loading question...</div>
+      <div id="options-box"></div>
+    </div>
+    <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+  </div>
+
+  <!-- Signals Screen -->
+  <div id="screen-signals" class="hidden">
+    <div class="card">
+      <h4 style="margin-top:0;" id="signal-header">मुख्य ट्राफिक नियम र संकेतहरू</h4>
+      <div class="sign-item">
+        <div style="font-size: 2rem;">🔴 🟡 🟢</div>
+        <strong>Traffic Lights (ट्राफिक बत्ती)</strong>
+        <p style="font-size:0.85rem; color:#475569; margin: 4px 0 0 0;">
+          • Red (रातो): Stop completely.<br>
+          • Yellow (पहेँलो): Slow down / Get ready.<br>
+          • Green (हरियो): Go ahead safely.
+        </p>
+      </div>
+      <div class="sign-item">
+        <div style="font-size: 2rem;">🛑</div>
+        <strong>Stop Sign (रोक्नुहोस्)</strong>
+        <p style="font-size:0.85rem; color:#475569; margin: 4px 0 0 0;">Mandatory stop before line or zebra crossing.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentLang = 'np';
+  let selectedCategory = 'A';
+  let currentQ = 0;
+  let selected = false;
+
+  const questionsData = {
+    A: [
+      {
+        q_np: 'जेब्रा क्रसिङ केका लागि प्रयोग गरिन्छ ?',
+        q_en: 'What is a zebra crossing used for?',
+        options_np: ['उतिन', 'पैदल यात्रीले बाटो काट्न', 'गाडी रोक्न', 'गाडी कुदाउन'],
+        options_en: ['For overtaking', 'For pedestrians to cross the road', 'For stopping vehicles', 'For driving vehicles'],
+        ans: 1
+      },
+      {
+        q_np: 'बढी उकालोमा सवारी चलाउँदा कुन गियरमा चलाउनुपर्दछ ?',
+        q_en: 'Which gear should be used when driving on a steep uphill road?',
+        options_np: ['एक नम्बर गियरमा', 'दुई नम्बर गियरमा', 'तीन नम्बर गियरमा', 'चार नम्बर गियरमा'],
+        options_en: ['First gear', 'Second gear', 'Third gear', 'Fourth gear'],
+        ans: 0
+      },
+      {
+        q_np: 'ओभरटेक गर्दा कुन साइडबाट गर्नुपर्छ?',
+        q_en: 'From which side should overtaking be done?',
+        options_np: ['बायाँ साइडबाट', 'दायाँ साइडबाट', 'दुवै साइडबाट', 'माथिका सबै'],
+        options_en: ['From the left side', 'From the right side', 'From both sides', 'All of the above'],
+        ans: 1
+      },
+      {
+        q_np: 'निम्नमध्ये सवारी चालकको कर्तव्य कुन हो?',
+        q_en: 'Which of the following is a duty of a vehicle driver?',
+        options_np: ['सावधानीका साथ सवारी चलाउने', 'ट्राफिक नियम पालन गर्ने', 'निषेधित कार्य नगर्ने', 'माथिका सबै'],
+        options_en: ['Drive carefully', 'Follow traffic rules', 'Do not perform prohibited activities', 'All of the above'],
+        ans: 3
+      },
+      {
+        q_np: 'गुडिरहेको मोटरसाइकललाई एक्कासी रोक्नुपर्‍यो भने के गर्नुपर्छ?',
+        q_en: 'What should you do if you need to stop a moving motorcycle suddenly?',
+        options_np: ['दुवै ब्रेकलाई एकैपटक थिच्ने', 'पछाडिको ब्रेक बेस्सरी थिच्ने', 'इन्जिन अफ गर्ने', 'गियर डाउन गर्ने'],
+        options_en: ['Apply both brakes at the same time', 'Apply the rear brake hard', 'Turn off the engine', 'Downshift the gear'],
+        ans: 0
+      },
+      {
+        q_np: 'मोटरसाइकल दर्ता गर्ने निकाय कुन हो?',
+        q_en: 'Which authority registers motorcycles?',
+        options_np: ['यातायात व्यवस्था विभाग', 'जिल्ला प्रशासन कार्यालय', 'यातायात व्यवस्था कार्यालय', 'भौतिक पूर्वाधार तथा यातायात मन्त्रालय'],
+        options_en: ['Department of Transport Management', 'District Administration Office', 'Transport Management Office', 'Ministry of Physical Infrastructure and Transport'],
+        ans: 2
+      },
+      {
+        q_np: 'इम्बोस्ड नम्बर प्लेट बिग्रेमा के गर्नुपर्दछ?',
+        q_en: 'What should be done if an embossed number plate is damaged?',
+        options_np: ['वर्कसप गई फेर्ने', 'बिग्रेको मर्मत गरी आफैले फेर्ने', 'यातायात व्यवस्था कार्यालयमा निवेदन दिने', 'माथिका सबै'],
+        options_en: ['Go to a workshop and replace it', 'Repair it and replace it yourself', 'Submit an application to the Transport Management Office', 'All of the above'],
+        ans: 2
+      },
+      {
+        q_np: 'इम्बोस्ड नम्बर प्लेट भनेको के हो?',
+        q_en: 'What is an embossed number plate?',
+        options_np: ['प्लेटमा इनामेलले लेखिएको', 'प्लेटमा खाल्डो पारी अक्षर र अंक लेखेको', 'प्लेटमा उठाएर अक्षर र अंक लेखेको', 'माथिका कुनै पनि होइनन्'],
+        options_en: ['Letters written with enamel on the plate', 'Letters and numbers engraved into the plate', 'Letters and numbers raised on the plate', 'None of the above'],
+        ans: 2
+      },
+      {
+        q_np: 'रातको समयमा गाडी पार्क गर्दा बालिने लाइट कुन हो?',
+        q_en: 'Which light should be turned on when parking a vehicle at night?',
+        options_np: ['हेड लाइट', 'साइड लाइट', 'पार्किङ लाइट', 'इमर्जेन्सी लाइट'],
+        options_en: ['Headlight', 'Side light', 'Parking light', 'Emergency light'],
+        ans: 2
+      },
+      {
+        q_np: 'सवारी चालक अनुमतिपत्र लिन कस्तो फाराम भर्नुपर्छ?',
+        q_en: 'What type of form must be filled out to obtain a driving licence?',
+        options_np: ['हस्तलिखित फाराम', 'अनलाइन फाराम', 'क र ख दुवै', 'निश्चित नियम छैन'],
+        options_en: ['Handwritten form', 'Online form', 'Both A and B', 'There is no fixed rule'],
+        ans: 1
+      },
+      {
+        q_np: 'निम्नमध्ये सवारी चालकको कर्तव्य कुन हो?',
+        q_en: 'Which of the following is a duty of a vehicle driver?',
+        options_np: ['गाडी भाडा उठाउने', 'सडक सफाइ गर्ने', 'कन्डिसन चेक गरेर गाडी चलाउने', 'कुनै पनि होइनन्'],
+        options_en: ['Collect vehicle fares', 'Clean the road', 'Check the vehicle condition before driving', 'None of the above'],
+        ans: 2
+      },
+      {
+        q_np: 'ड्राइभिङ प्रशिक्षण केन्द्रको कार्य तलकामध्ये कुन हो?',
+        q_en: 'Which of the following is the function of a driving training centre?',
+        options_np: ['लाइसेन्स फाराम भर्न सहयोग गर्ने', 'लाइसेन्स फाराम दर्ता गराइदिने', 'ट्रायल परीक्षामा सिकाउने', 'सवारी चलाउन प्रशिक्षण दिने'],
+        options_en: ['Help fill out the licence form', 'Register the licence form', 'Teach for the trial examination', 'Provide driving training'],
+        ans: 3
+      },
+      {
+        q_np: 'कुन अवस्थामा सवारी साधन चलाउनु हुँदैन?',
+        q_en: 'In which condition should a vehicle not be driven?',
+        options_np: ['मादक पदार्थ सेवन गरेको अवस्थामा', 'कलर छुट्याउन नसक्ने भएमा', 'क र ख दुवै', 'कुनै पनि होइन'],
+        options_en: ['After consuming alcohol or intoxicants', 'If unable to distinguish colours', 'Both A and B', 'None of the above'],
+        ans: 2
+      },
+      {
+        q_np: 'सडक पार गर्दा कसलाई प्राथमिकता दिनुपर्दछ?',
+        q_en: 'Who should be given priority when crossing the road?',
+        options_np: ['स्कुले विद्यार्थीलाई', 'शारीरिक अपाङ्गता भएका व्यक्तिलाई', 'बुढाबुढीलाई', 'माथिका सबै'],
+        options_en: ['School students', 'People with physical disabilities', 'Elderly people', 'All of the above'],
+        ans: 3
+      },
+      {
+        q_np: 'ओभरटेक गर्न अगाडिको सवारीलाई कसरी संकेत दिनुपर्छ?',
+        q_en: 'How should you signal the vehicle ahead before overtaking?',
+        options_np: ['हेडलाइट बालेर', 'हर्न बजाएर', 'साइडलाइट बालेर', 'माथिका सबै'],
+        options_en: ['By flashing the headlight', 'By sounding the horn', 'By turning on the side light', 'All of the above'],
+        ans: 3
+      },
+      {
+        q_np: 'पैदल यात्रीले कुन कुन स्थानबाट बाटो काट्नुपर्दछ?',
+        q_en: 'From which places should pedestrians cross the road?',
+        options_np: ['जेब्रा क्रसिङ', 'सब वे', 'आकाशे पुल', 'माथिका सबै'],
+        options_en: ['Zebra crossing', 'Subway', 'Footbridge', 'All of the above'],
+        ans: 3
+      },
+      {
+        q_np: 'सहरी इलाकामा सवारी चलाउँदा के गर्नुपर्दछ?',
+        q_en: 'What should be done when driving in an urban area?',
+        options_np: ['गति सीमित गर्नुपर्दछ', 'गति बढाउनुपर्दछ', 'सवारी रोक्नुपर्दछ', 'कुनै पनि होइन'],
+        options_en: ['Reduce the speed', 'Increase the speed', 'Stop the vehicle', 'None of the above'],
+        ans: 0
+      },
+      {
+        q_np: 'आपतकालीन सवारी कुन हो?',
+        q_en: 'Which are emergency vehicles?',
+        options_np: ['सेतो नम्बर प्लेटका सबै सवारी', 'कूटनीतिक सवारी', 'शव वाहन, दमकल र एम्बुलेन्स', 'हरियो नम्बर प्लेटका सवारी'],
+        options_en: ['All vehicles with white number plates', 'Diplomatic vehicles', 'Hearses, fire engines and ambulances', 'Vehicles with green number plates'],
+        ans: 2
+      },
+      {
+        q_np: 'आफ्नो सवारीभन्दा पछाडिको सवारीले ओभरटेक गर्न लाग्दा के गर्नुपर्छ?',
+        q_en: 'What should you do when a vehicle behind you is about to overtake?',
+        options_np: ['गति बढाउने', 'हर्न बजाउने', 'साइड नदिने', 'स्लो गरी साइड दिने'],
+        options_en: ['Increase speed', 'Sound the horn', 'Do not give way', 'Slow down and give way'],
+        ans: 3
+      },
+      {
+        q_np: 'जेब्रा क्रसिङको रेखाङ्कन कुन कुन रङले गरिएको हुन्छ?',
+        q_en: 'Which colours are used for zebra-crossing markings?',
+        options_np: ['सेतो र कालो', 'पहेंलो र सेतो', 'कालो र पहेंलो', 'पहेंलो र निलो'],
+        options_en: ['White and black', 'Yellow and white', 'Black and yellow', 'Yellow and blue'],
+        ans: 0
+      }
+    ],
+    K: [],
+    B: []
+  };
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    currentQ = 0;
+    switchTab('quiz');
+  }
+
+  function loadQuestion() {
+    selected = false;
+    document.getElementById("next-btn").disabled = true;
+    const catList = questionsData[selectedCategory] && questionsData[selectedCategory].length > 0 
+      ? questionsData[selectedCategory] 
+      : questionsData['A'];
+    const item = catList[currentQ];
+
+    document.getElementById("q-number").innerText = currentLang === 'np' 
+      ? `वर्ग [${selectedCategory}] - प्रश्न ${currentQ + 1} / ${catList.length}` 
+      : `Category [${selectedCategory}] - Question ${currentQ + 1} of ${catList.length}`;
+      
+    document.getElementById("q-text").innerText = currentLang === 'np' ? item.q_np : item.q_en;
+    
+    const optionsBox = document.getElementById("options-box");
+    optionsBox.innerHTML = "";
+    
+    const opts = currentLang === 'np' ? item.options_np : item.options_en;
+    opts.forEach((opt, idx) => {
+      const div = document.createElement("div");
+      div.className = "option";
+      div.innerText = opt;
+      div.onclick = () => selectOption(div, idx, item.ans);
+      optionsBox.appendChild(div);
+    });
+  }
+
+  function selectOption(element, selectedIdx, correctIdx) {
+    if (selected) return;
+    selected = true;
+
+    const options = document.querySelectorAll(".option");
+    if (selectedIdx === correctIdx) {
+      element.classList.add("correct");
+    } else {
+      element.classList.add("wrong");
+      options[correctIdx].classList.add("correct");
+    }
+    document.getElementById("next-btn").disabled = false;
+  }
+
+  function nextQuestion() {
+    const catList = questionsData[selectedCategory] && questionsData[selectedCategory].length > 0 
+      ? questionsData[selectedCategory] 
+      : questionsData['A'];
+    currentQ = (currentQ + 1) % catList.length;
+    loadQuestion();
+  }
+
+  function toggleLanguage() {
+    currentLang = currentLang === 'np' ? 'en' : 'np';
+    document.getElementById("lang-toggle").innerText = currentLang === 'np' ? 'English' : 'नेपाली';
+    document.getElementById("tab-cat").innerText = currentLang === 'np' ? 'वर्ग छनोट' : 'Category';
+    document.getElementById("tab-quiz").innerText = currentLang === 'np' ? 'लिखित अभ्यास' : 'Practice Quiz';
+    document.getElementById("tab-signals").innerText = currentLang === 'np' ? 'ट्राफिक संकेत' : 'Traffic Signs';
+    loadQuestion();
+  }
+
+  function switchTab(tabName) {
+    document.getElementById("tab-cat").classList.toggle("active", tabName === 'category');
+    document.getElementById("tab-quiz").classList.toggle("active", tabName === 'quiz');
+    document.getElementById("tab-signals").classList.toggle("active", tabName === 'signals');
+
+    document.getElementById("screen-category").classList.toggle("hidden", tabName !== 'category');
+    document.getElementById("screen-quiz").classList.toggle("hidden", tabName !== 'quiz');
+    document.getElementById("screen-signals").classList.toggle("hidden", tabName !== 'signals');
+
+    if (tabName === 'quiz') {
+      loadQuestion();
+    }
+  }
+</script>
+
+</body>
+</html>
